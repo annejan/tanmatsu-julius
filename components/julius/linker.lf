@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Julius has 3.6 MB of static data without start values (map grids, figures,
+# buildings, texts): to PSRAM. The port's own files stay in internal RAM:
+# the mixer's block is read in the audio task.
+
+[scheme:jl_extram_bss]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[mapping:julius]
+archive: libjulius.a
+entries:
+    if ESP_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
+        * (jl_extram_bss)
+        jl_files (default)
+        jl_game (default)
+        jl_input (default)
+        jl_sound (default)
+        jl_stubs (default)
+        jl_tanmatsu (default)

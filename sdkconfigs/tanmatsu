@@ -53,8 +53,8 @@ CONFIG_FATFS_MAX_LFN=255
 CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
 CONFIG_FREERTOS_USE_TRACE_FACILITY=y
 
-# dethrace: the engine's static data goes to PSRAM (components/dethrace/
-# linker.lf), the game task's 256 KB stack too, and only small allocations
+# Julius: the engine's static data goes to PSRAM (components/julius/
+# linker.lf), the game task's 128 KB stack too, and only small allocations
 # stay in internal RAM (scaffold.md, sdkconfig audit).
 CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
 CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY=y

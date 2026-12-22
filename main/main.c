@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-only
 //
-// Carmageddon (dethrace) for the Tanmatsu: brings up the badge, reports a
+// Caesar III (Julius) for the Tanmatsu: brings up the badge, reports a
 // crash of the previous run, finds the game data on the SD card and hands
-// over to the game (components/dethrace).
+// over to the game (components/julius). From tanmatsu-dethrace's main.c
+// (e25862f).
 //
 // The order is the port kit's (examples/minimal/main/main.c): the crash
 // record first, then the SD log, the build stamp and the report. A run after
@@ -20,20 +21,17 @@
 #include "bsp/display.h"
 #include "bsp/input.h"
 #include "bsp/storage.h"
-#include "dr_tanmatsu.h"
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "jl_tanmatsu.h"
 #include "nvs_flash.h"
 #include "pax_fonts.h"
 #include "pax_gfx.h"
 #include "pax_text.h"
 #include "tpk_crashlog.h"
 #include "tpk_sdlog.h"
-#include "dr_sdcache.h"
-#include "heapmap.h"
-#include "dr_ext_data.h"
 
 static const char TAG[] = "main";
 
@@ -61,7 +59,7 @@ static bool screen_begin(pax_buf_t* fb, size_t* h_res, size_t* v_res) {
             break;
     }
     pax_background(fb, 0xFF000000);
-    pax_draw_text(fb, 0xFFE03020, pax_font_sky_mono, 24, 48, 40, "Carmageddon (dethrace)");
+    pax_draw_text(fb, 0xFFD0A040, pax_font_sky_mono, 24, 48, 40, "Caesar III (Julius)");
     return true;
 }
 
@@ -109,7 +107,7 @@ static void fatal_message(const char* message) {
 static esp_err_t mount_sd_card(void) {
     esp_err_t err = ESP_FAIL;
     for (int attempt = 0; attempt < 3; attempt++) {
-        err = bsp_storage_mount(BSP_STORAGE_TYPE_SDCARD, DR_SD_MOUNT);
+        err = bsp_storage_mount(BSP_STORAGE_TYPE_SDCARD, JL_SD_MOUNT);
         if (err == ESP_OK) {
             return ESP_OK;
         }
@@ -125,14 +123,10 @@ static bool exists(const char* path) {
 }
 
 void app_main(void) {
-    heapmap_start();
     const bool crashed = tpk_crashlog_pending();
 
-    esp_err_t res = nvs_flash_init();
-    if (res == ESP_ERR_NVS_NO_FREE_PAGES || res == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        nvs_flash_erase();
-        nvs_flash_init();
-    }
+    // Never erase NVS here: the launcher's settings (WiFi) live in it.
+    nvs_flash_init();
 
     const bsp_configuration_t bsp_configuration = {
         .display =
@@ -141,49 +135,34 @@ void app_main(void) {
                 .num_fbs                = 2,  // the PPA draws into one while the other is on screen
             },
     };
-    res = bsp_device_initialize(&bsp_configuration);
+    esp_err_t res = bsp_device_initialize(&bsp_configuration);
     if (res != ESP_OK) {
         ESP_LOGE(TAG, "Failed to initialize the BSP: %s", esp_err_to_name(res));
+        bsp_device_restart_to_launcher();
         return;
     }
 
-    // A read cache under FatFS: the game opens thousands of files in big
-    // folders (dr_sdcache.h).
-    sdcache_init();
     if (mount_sd_card() != ESP_OK) {
         if (crashed) {
             bsp_device_restart_to_launcher();
         }
-        fatal_message("No SD card found.\n\nCopy Carmageddon's DATA and MUSIC folders\nto the folder " DR_FOLDER
+        fatal_message("No SD card found.\n\nCopy the files of Caesar III to the folder\n" JL_FOLDER
                       " on the SD card.");
         return;
     }
 
-    mkdir(DR_DATA_DIR, 0777);
-#ifndef DETHRACE_RELEASE
+    mkdir(JL_GAME_DIR, 0777);
+#ifndef JULIUS_RELEASE
     // No serial console on the Tanmatsu: the log goes to the card.
-    tpk_sdlog_start(DR_DATA_DIR "/log.txt", DR_DATA_DIR "/log.old.txt");
-    // The game's own messages (stdout, stderr) to a file of their own. With
-    // picolibc stderr shares one stream with stdout and freopen() on it does
-    // not take: point both at a new stream (tanmatsu-shadowwarrior).
-    FILE* game_log = fopen(DR_DATA_DIR "/stdout.txt", "w");
-    if (game_log != NULL) {
-        setvbuf(game_log, NULL, _IOLBF, 512);
-        stderr = game_log;
-        stdout = game_log;
-    }
+    tpk_sdlog_start(JL_GAME_DIR "/julius-log.txt", JL_GAME_DIR "/julius-log.old.txt");
 #endif
-    heapmap_dump_later(DR_DATA_DIR "/heapmap.txt");
     esp_log_level_set("BADGE_HID_HOST", ESP_LOG_WARN);
 
     // The build stamp changes at every link: it names the build of this log.
     const esp_app_desc_t* app = esp_app_get_description();
     char                  elf[17];
     esp_app_get_elf_sha256(elf, sizeof(elf));
-    ESP_LOGI(TAG, "Carmageddon (dethrace) for Tanmatsu %s, ELF %s", app->version, elf);
-    // The engine's data, copied to PSRAM before app_main: the debug build
-    // logs its check (port/dr_ext_data.c).
-    dr_ext_data_report();
+    ESP_LOGI(TAG, "Caesar III (Julius) for Tanmatsu %s, ELF %s", app->version, elf);
 
     // A crash early in start-up must not take its own report with it.
     tpk_crashlog_report();
@@ -196,16 +175,17 @@ void app_main(void) {
         return;
     }
 
-    if (!exists(DR_GAME_DIR "/DATA/GENERAL.TXT")) {
+    if (!exists(JL_GAME_DIR "/c3.eng") || !exists(JL_GAME_DIR "/c3.sg2")) {
         fatal_message("Game data not found.\n\n"
-                      "Copy the DATA folder of Carmageddon (and\n"
-                      "MUSIC, for the music) to the folder " DR_FOLDER "\n"
-                      "on the SD card. From the Steam or GOG\n"
-                      "Carmageddon Max Pack: the CARMA folder.");
+                      "Copy the files of an installed Caesar III\n"
+                      "(c3.eng, c3.sg2, c3.555 and the rest, with\n"
+                      "the folders wavs, smk and 555) to the folder\n" JL_FOLDER
+                      " on the SD card. The GOG and Steam\n"
+                      "versions both work.");
         return;
     }
 
     show_screen("Loading...", "Power button: leave the game");
     tpk_sdlog_flush();
-    dr_tanmatsu_start(DR_GAME_DIR, fatal_message);
+    jl_tanmatsu_start(fatal_message);
 }
