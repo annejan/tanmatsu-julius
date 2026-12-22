@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Caesar III (Julius) for the Tanmatsu: brings up the badge, reports a
 // crash of the previous run, finds the game data on the SD card and hands

@@ -4,7 +4,7 @@
 #
 # Writes metadata/LICENSE, the licence file that goes into the app
 # repository package with the binary: the overview (LICENSE), then the full
-# text of every licence in LICENSES/. The GPL and the LGPL ask that their
+# text of every licence in LICENSES/. The AGPL and the GPL ask that their
 # text travel with the program.
 #   tools/mklicense.sh
 

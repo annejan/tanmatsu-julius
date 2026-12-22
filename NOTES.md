@@ -4,9 +4,18 @@
 - 2026-12-23: started with `/port-game` in `tanmatsu-julius`; no other instruction yet. The opening message
   with the defaults below was sent; no objection so far (not the same as a yes).
 
+- 2026-12-23 00:45: "SD card can go in when home (half an hour or so)": the data goes on with a card
+  reader. Staged for it: the scratchpad's `card/caesar3` (521 MB, 589 files; scratchpad, not durable).
+- 2026-12-23: the human asked whether the 16-bit change "can be done in a cleaner way": no forks of Julius
+  files. All changes are text patches at configure time (`components/julius/patch_engine.py`).
+
 ## Questions for the human (open)
-- Is the badge free, and which sessions share it? (Before the first install.)
-- Can the SD card go in a card reader? The data is 530 MB.
+- First push: wait for the human's word.
+
+## Other sessions (from the Tanmatsu skills session, 2026-12-23 00:30)
+- The badge is shared with tanmatsu-mor (Master of Orion), tanmatsu-homm2 and the PonyCamp demo session.
+  `badge_status` then: USB absent, claim free. AppFS was full on 22 December: `appfs_list` before the first
+  install, and ask the human before another session's app goes.
 
 ## Decisions
 - Engine: bvschaik/julius 9e8d38a (2026-12-21), an unchanged submodule at `components/julius/julius`.
@@ -19,7 +28,21 @@
 - Data folder on the card: `/sd/caesar3` (the game's files as installed), log in `/sd/caesar3/julius-log.txt`.
 - Memory is the hard part: Julius mallocs about 52 MB of 32-bit pixels (`src/core/image.c:28-35`), the badge
   has about 28 MB of PSRAM. Plan: 16-bit pixels.
-- Video: 640x480 RGB565, the game's minimum, shown at scale 1 by `tpk_display` (80 px black left and right).
+- Video: 800x480 RGB565, the whole panel. Julius has no check against it; its 640x480 windows sit in the
+  middle (dialog offset 80, 0). The canvas persists between frames (windows draw their background only on
+  a change), so each frame is copied to one of two `tpk_display` pictures and the pointer drawn on the copy.
+- Pixels: `color_t` stays 32-bit (colours carry alpha); stored pixels and the canvas are `pixel_t`, RGB565
+  (`port/jl_pixel.h`). No header of Julius changes: `image_data()` becomes `jl_image_data()`, canvas memory
+  behind `color_t*` in the headers is `pixel_t`. Main pictures 13.7 MB (read at the buffer's end, converted
+  towards its start), enemy 1.15 MB, scratch 1.6 MB, empire map 4 MB only from its first draw until the
+  next city loads.
+- Smacker: tree nodes 12 bytes from 64 KB blocks, not 324,262 mallocs for the intro.
+- Sound: own mixer at 22050 Hz (all 437 WAVs are 8-bit 22050 Hz), doubled to tpk_audio's 44100. Effects
+  cached as 8-bit up to 1.5 MB; speech and music streamed from the card by a task (`jl-stream`).
+- Tasks: game `jl-game` core 0 priority 5, 128 KB stack in PSRAM; input `jl-input` core 1 priority 6;
+  `jl-stream` core 1 priority 4; tpk present 8 and audio 10 on core 1; heartbeat 2.
+- Pointer without a mouse: arrows move it, Enter and Backspace are the buttons, Fn + arrows scroll.
+- Host test build: `tools/host` (no window, script of frames/clicks/keys, PPM pictures, heap count).
 - NVS: never erase (the launcher's WiFi settings live there; tanmatsu-themehospital `main/main.c:186`).
 - Volume starts at 60 (tpk_audio starts at 100; a Theme Hospital playtest stopped at once on that).
 
@@ -29,5 +52,20 @@
 ## Builds
 | # | Commit | What changed | Result |
 |---|---|---|---|
+| 0 | (host) | Patches on the PC | Logo, intro videos, main menu, name box, briefing, first city draw right. Heap (64-bit host): 17.2 MB after game_init, 18.5 MB in the first city, +9 MB peak while logo.smk and intro.smk play (nodes are 24 bytes there, 12 on the badge). ASan and UBSan quiet. |
+| 1 | | First badge build: debug 1,424,032 bytes (22 pages). `.ext_ram.bss` 4,290,824, `.dram0.data` 56,224, `.dram0.bss` 23,056; the mixer's block is internal. | Not installed yet. |
 
 ## Lessons for the skill
+- A headless host build with the port's own patches (system stubs, a script of frames and clicks, PPM
+  pictures, a malloc count) took about 15 minutes and proved a pixel-format change on 5 engine files before
+  any badge was there. Source: tools/host/host.c, build.sh (417498e). Badge: no. Belongs: diagnostics.md,
+  "Test on the host first".
+- A Python script with exact-count text patches, run by `execute_process` at configure time, takes
+  semicolons, brackets and many-line texts that CMake's `string(REPLACE)` lists cannot. Source:
+  components/julius/patch_engine.py, CMakeLists.txt. Badge: no. Belongs: scaffold/patching.md.
+- A big static struct with one start value (`} data = {.current_climate = -1};`, 668,700 bytes) is `.data`:
+  internal RAM. Patch the start value out and set it in the init function. Source: julius core/image.c:141.
+  Badge: no. Belongs: scaffold/toolchain.md, "Engine statics in PSRAM".
+- An engine that converts 16-bit files to 32-bit pixels at load can keep them 16-bit behind an unchanged
+  32-bit colour type: change the storage type only in the loader and the blitters. Julius: 52 MB to 17 MB.
+  Source: port/jl_pixel.h. Badge: no. Belongs: storage-memory.md.

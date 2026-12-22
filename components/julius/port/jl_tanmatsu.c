@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Starts Julius on its own task and gives it a way out: quitting the game
 // and the power button go back to the launcher. The shape is

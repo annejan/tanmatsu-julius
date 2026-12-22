@@ -12,7 +12,8 @@ copy is written only when its content changes, so a configure step does not
 compile it again. Prints the files it handles, one per line.
 
 Why: stored pixels are 16-bit here (port/jl_pixel.h), and a few buffers
-must be smaller or leave internal RAM.
+must be smaller or leave internal RAM. Each copy is compiled with
+port/jl_pixel.h included first.
 """
 import os
 import re
@@ -67,6 +68,51 @@ PATCHES = {
          "color_t color = jl_color(data[y * img->width + current_x]);", 1),
         ("*dst = color_average(img, data, x, y, scale_factor);",
          "*dst = jl_pixel(color_average(img, data, x, y, scale_factor));", 1),
+    ],
+    # The intro video has 324,262 nodes in its 16-bit Huffman trees, each a
+    # malloc of 16 bytes: 5.2 MB and as many heap blocks. Here a node is 12
+    # bytes and comes from blocks of 64 KB that go when the video closes.
+    "core/smacker.c": [
+        ("    int is_leaf;\n    uint16_t value;\n} huffnode16;", "    uint16_t is_leaf;\n    uint16_t value;\n} huffnode16;", 1),
+        ("static void free_node16(huffnode16 *node)\n",
+         "#define JL_NODE_BLOCK 65536\n"
+         "static struct jl_node_block {\n"
+         "    struct jl_node_block *next;\n"
+         "    int used;\n"
+         "    uint8_t bytes[JL_NODE_BLOCK - 2 * sizeof(void *)];\n"
+         "} *jl_node_blocks;\n"
+         "\n"
+         "static huffnode16 *jl_node16_alloc(void)\n"
+         "{\n"
+         "    if (!jl_node_blocks || jl_node_blocks->used + sizeof(huffnode16) > sizeof(jl_node_blocks->bytes)) {\n"
+         "        struct jl_node_block *block = (struct jl_node_block *) malloc(sizeof(struct jl_node_block));\n"
+         "        if (!block) {\n"
+         "            return NULL;\n"
+         "        }\n"
+         "        block->next = jl_node_blocks;\n"
+         "        block->used = 0;\n"
+         "        jl_node_blocks = block;\n"
+         "    }\n"
+         "    huffnode16 *node = (huffnode16 *) &jl_node_blocks->bytes[jl_node_blocks->used];\n"
+         "    jl_node_blocks->used += sizeof(huffnode16);\n"
+         "    memset(node, 0, sizeof(huffnode16));\n"
+         "    return node;\n"
+         "}\n"
+         "\n"
+         "static void jl_node16_free_all(void)\n"
+         "{\n"
+         "    while (jl_node_blocks) {\n"
+         "        struct jl_node_block *next = jl_node_blocks->next;\n"
+         "        free(jl_node_blocks);\n"
+         "        jl_node_blocks = next;\n"
+         "    }\n"
+         "}\n"
+         "\n"
+         "static void free_node16(huffnode16 *node)\n", 1),
+        ("(huffnode16 *) clear_malloc(sizeof(huffnode16))", "jl_node16_alloc()", 2),
+        ("free(node);", "(void) node;", 3),
+        ("            free(tree->escape_nodes[i]);\n", "", 1),
+        ("    free_tree16(s->type_tree);\n", "    free_tree16(s->type_tree);\n    jl_node16_free_all();\n", 1),
     ],
     "core/image.c": [
         (r"re:\bcolor_t\b", "pixel_t", None),

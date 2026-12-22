@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-or-later
 idf_component_register(
 	SRCS
 		"main.c"

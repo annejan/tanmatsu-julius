@@ -1,12 +1,12 @@
 version = 1
 
-# Carmageddon for Tanmatsu. See LICENSE for the overview. Source files carry
+# Caesar III for Tanmatsu. See LICENSE for the overview. Source files carry
 # their own SPDX headers; this file covers the rest.
 #
 # `reuse lint` checks this repository (tools/reuse-check.sh). The submodules
-# (components/dethrace/dethrace with BRender, and port-kit) are other
-# repositories, with their own licence files. `reuse lint` skips them. The
-# entries for them below say which licence the parts in the app binary have.
+# (components/julius/julius and port-kit) are other repositories, with their
+# own licence files. `reuse lint` skips them. The entry for Julius below
+# says which licence the part in the app binary has.
 #
 # When more than one entry matches a file, the last one counts. So the
 # entries go from the whole to the part.
@@ -20,7 +20,6 @@ path = [
     "esp_idf_project_configuration.json",
     "README.md",
     "NOTES.md",
-    "docs/**",
     "REUSE.toml",
     ".gitmodules",
     ".gitignore",
@@ -35,7 +34,7 @@ SPDX-License-Identifier = "MIT"
 path = ["LICENSE", "metadata/LICENSE"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Anne Jan Brouwer"
-SPDX-License-Identifier = "GPL-3.0-or-later AND MIT AND LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND (MIT OR Unlicense) AND (Unlicense OR CC0-1.0)"
+SPDX-License-Identifier = "AGPL-3.0-only AND GPL-3.0-or-later AND MIT AND BSD-2-Clause AND (Unlicense OR CC0-1.0)"
 
 # The icons are original art.
 [[annotations]]
@@ -51,39 +50,11 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Anne Jan Brouwer"
 SPDX-License-Identifier = "CC0-1.0"
 
-# The submodules. Only the parts that go into the app binary are listed.
+# The submodule. Only the part that goes into the app binary is listed.
 
-# dethrace: GPL-3.0 (its LICENSE).
+# Julius: AGPL-3.0 (its LICENSE.txt).
 [[annotations]]
-path = "components/dethrace/dethrace/src/**"
+path = "components/julius/julius/src/**"
 precedence = "closest"
-SPDX-FileCopyrightText = "dethrace contributors"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# BRender 1.3.2: MIT (its LICENSE).
-[[annotations]]
-path = "components/dethrace/dethrace/lib/BRender-v1.3.2/**"
-precedence = "closest"
-SPDX-FileCopyrightText = ["1998 Argonaut Software Limited", "dethrace contributors"]
-SPDX-License-Identifier = "MIT"
-
-# libsmacker: LGPL-2.1-or-later (smacker.h).
-[[annotations]]
-path = "components/dethrace/dethrace/lib/libsmacker/**"
-precedence = "closest"
-SPDX-FileCopyrightText = "2012-2020 Greg Kennedy"
-SPDX-License-Identifier = "LGPL-2.1-or-later"
-
-# inih: BSD-3-Clause (LICENSE.TXT).
-[[annotations]]
-path = "components/dethrace/dethrace/lib/inih/**"
-precedence = "closest"
-SPDX-FileCopyrightText = "2009-2020 Ben Hoyt"
-SPDX-License-Identifier = "BSD-3-Clause"
-
-# stb_vorbis: public domain or MIT, the user's choice.
-[[annotations]]
-path = "components/dethrace/dethrace/lib/stb/**"
-precedence = "closest"
-SPDX-FileCopyrightText = "2007-2021 Sean Barrett"
-SPDX-License-Identifier = "MIT OR Unlicense"
+SPDX-FileCopyrightText = "Bianca van Schaik and the Julius contributors"
+SPDX-License-Identifier = "AGPL-3.0-only"

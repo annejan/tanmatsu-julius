@@ -7,8 +7,8 @@
 # builds except:
 #  - src/platform/: the SDL layer. port/ has its functions.
 #  - graphics/screenshot.c (libpng) and core/backtrace.c (execinfo.h).
-#  - the four files that patch_engine.py copies with changes, for 16-bit
-#    pixels (port/jl_pixel.h).
+#  - the five files that patch_engine.py copies with changes: four for
+#    16-bit pixels (port/jl_pixel.h), core/smacker.c for memory.
 
 set(JL_DIR ${CMAKE_CURRENT_LIST_DIR}/julius)
 set(JL_SRC ${JL_DIR}/src)
@@ -22,7 +22,7 @@ file(GLOB_RECURSE engine_srcs ${JL_SRC}/*.c)
 list(FILTER engine_srcs EXCLUDE REGEX "/src/platform/")
 list(REMOVE_ITEM engine_srcs ${JL_SRC}/graphics/screenshot.c ${JL_SRC}/core/backtrace.c)
 
-set(patched core/image.c graphics/graphics.c graphics/image.c graphics/video.c)
+set(patched core/image.c core/smacker.c graphics/graphics.c graphics/image.c graphics/video.c)
 set(patched_srcs)
 foreach(rel ${patched})
     if(NOT EXISTS ${JL_SRC}/${rel})
