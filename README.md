@@ -39,9 +39,9 @@ Use a card reader. Over the badge's USB link 520 MB takes about two hours.
 |---|---|
 | USB mouse | pointer, left and right button, wheel |
 | Arrows | move the pointer (faster while held) |
-| Enter, Backspace | left and right mouse button (in a text box: themselves) |
+| Enter, Backspace | left and right mouse button; in a text box or the file window: themselves |
 | Fn + arrows | scroll the map |
-| Fn + Enter | Enter |
+| Fn + Enter, Fn + Backspace | the other of the two: the real key, or in a text box the mouse button |
 | Fn + `,` and Fn + `.` | turn the map (Home, End) |
 | `[` and `]`, or Fn + `-` and Fn + `=` | game speed |
 | P | pause |

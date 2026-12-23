@@ -53,7 +53,7 @@
 | # | Commit | What changed | Result |
 |---|---|---|---|
 | 0 | (host) | Patches on the PC | Logo, intro videos, main menu, name box, briefing, first city draw right. Heap (64-bit host): 17.2 MB after game_init, 18.5 MB in the first city, +9 MB peak while logo.smk and intro.smk play (nodes are 24 bytes there, 12 on the badge). ASan and UBSan quiet. |
-| 1 | | First badge build: debug 1,424,032 bytes (22 pages). `.ext_ram.bss` 4,290,824, `.dram0.data` 56,224, `.dram0.bss` 23,056; the mixer's block is internal. | Not installed yet. |
+| 1 | (next) | First badge build, with the fixes of a code review (no first-boot breaker found; 8 fixes: stall detector paused during game_init, Fn turns Enter/Backspace round in a text box, empire map freed after 150 frames unused, music retries a failed read, stream lock per 8 KB piece, volume file written on the game task, CJK refused with a message, a check that the pictures fit). Debug 1,424,800 bytes (22 pages), release 1,256,880 (20 pages). `.ext_ram.bss` 4.29 MB, `.dram0.data` 56 KB. | Not installed yet: badge not on USB at 00:30. |
 
 ## Lessons for the skill
 - A headless host build with the port's own patches (system stubs, a script of frames and clicks, PPM

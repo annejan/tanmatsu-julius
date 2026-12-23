@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include "core/config.h"
+#include "core/encoding.h"
 #include "core/time.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -151,11 +152,11 @@ static void present(void) {
             }
         }
         if (picture == NULL) {
-            if (tries >= 50) {
+            if (tries >= 100) {
                 return;  // the display hangs: skip this frame
             }
             // Both are on their way to the panel: this is the frame pacing.
-            tpk_display_present_wait_ms(20);
+            vTaskDelay(1);
         }
     }
     memcpy(picture, canvas, (size_t)canvas_width * canvas_height * sizeof(pixel_t));
@@ -175,6 +176,16 @@ static uint32_t now_ms(void) {
 const char* jl_game_run(int width, int height) {
     if (!game_pre_init()) {
         return "The game's files are not complete: c3.eng or c3_mm.eng could not be read.";
+    }
+    switch (encoding_get()) {
+        case ENCODING_TRADITIONAL_CHINESE:
+        case ENCODING_SIMPLIFIED_CHINESE:
+        case ENCODING_KOREAN:
+        case ENCODING_JAPANESE:
+            // Their fonts take 7 to 11 MB and an alpha per pixel.
+            return "The Chinese, Japanese and Korean versions of Caesar III\nare not supported on the Tanmatsu.";
+        default:
+            break;
     }
     for (int i = 0; i < PICTURES; i++) {
         pictures[i] = tpk_display_alloc_buffer(width, height);
@@ -196,7 +207,12 @@ const char* jl_game_run(int width, int height) {
     jl_input_set_screen(width, height);
     time_set_millis(now_ms());
     ESP_LOGI(TAG, "game_init: PSRAM %u free", (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
-    if (!game_init()) {
+    // One open of c3.555 is 12 MB read and 13 MB converted, with no file
+    // call in between to tell the stall detector that this is progress.
+    tpk_crashlog_pause(true);
+    const int started = game_init();
+    tpk_crashlog_pause(false);
+    if (!started) {
         return "The game did not start: see julius-log.txt in /caesar3 on the SD card.";
     }
     ESP_LOGI(TAG, "game_init done: PSRAM %u free", (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
@@ -207,6 +223,7 @@ const char* jl_game_run(int width, int height) {
         const int64_t t0 = esp_timer_get_time();
         tpk_crashlog_progress();
         jl_input_pump();
+        jl_image_frame();
         time_set_millis(now_ms());
         game_run();
         const int64_t t1 = esp_timer_get_time();

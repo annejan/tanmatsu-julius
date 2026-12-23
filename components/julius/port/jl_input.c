@@ -7,10 +7,11 @@
 // Caesar III is a mouse game. A USB mouse works; without one the pointer is
 // on the badge's keys:
 //   arrows            move the pointer (faster while held)
-//   Enter, Backspace  left and right mouse button (not while a text box
-//                     takes the keys)
+//   Enter, Backspace  left and right mouse button; while a text box takes
+//                     the keys (a name, the file window) they are themselves
 //   Fn + arrows       the real arrow keys: scroll the map
-//   Fn + Enter        the real Enter
+//   Fn + Enter,       the other of the two: the real key, or in a text box
+//   Fn + Backspace    the mouse button
 //   Fn + , and .      Home and End: turn the map
 //   Fn + - and =      Page Down and Page Up: game speed
 //   Fn + Esc, power   back to the launcher
@@ -281,8 +282,6 @@ static key_type fn_layer(key_type key) {
             return KEY_TYPE_PAGEDOWN;
         case KEY_TYPE_EQUALS:
             return KEY_TYPE_PAGEUP;
-        case KEY_TYPE_BACKSPACE:
-            return KEY_TYPE_DELETE;
         default:
             return key;
     }
@@ -291,7 +290,8 @@ static key_type fn_layer(key_type key) {
 // ---------------------------------------------------------------- the volume keys
 
 #define VOLUME_FILE JL_GAME_DIR "/volume.txt"
-static int volume = -1;
+static int         volume = -1;
+static atomic_bool volume_dirty;
 
 int jl_sound_volume(void) {
     if (volume < 0) {
@@ -315,7 +315,16 @@ static void volume_step(int step) {
     volume = jl_sound_volume() + step;
     volume = volume < 0 ? 0 : volume > 100 ? 100 : volume;
     tpk_audio_set_volume(volume);
-    // open() and write(): this task's stack is small.
+    // Not written here: the card can be busy for seconds while the game
+    // loads, and this task must keep answering the power button.
+    atomic_store(&volume_dirty, true);
+}
+
+// On the game task.
+static void volume_save(void) {
+    if (!atomic_exchange(&volume_dirty, false)) {
+        return;
+    }
     char      buf[8];
     const int n  = snprintf(buf, sizeof(buf), "%d\n", volume);
     int       fd = open(VOLUME_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
@@ -385,7 +394,7 @@ static void translate(const bsp_input_event_t* event) {
             // wants them or Fn is down.
             if (key == KEY_TYPE_ENTER || key == KEY_TYPE_BACKSPACE) {
                 const int button = key == KEY_TYPE_ENTER ? 0 : 1;
-                if (release ? button_by_key[button] : (!fn_held && !keyboard_is_capturing())) {
+                if (release ? button_by_key[button] : (fn_held == (keyboard_is_capturing() != 0))) {
                     button_by_key[button] = !release;
                     const event_t e       = {.type = EV_BUTTON, .a = (uint8_t)button, .b = !release};
                     push(&e);
@@ -570,6 +579,7 @@ static void edit_key(key_type key, int mods) {
 void jl_input_pump(void) {
     static bool down[KEY_TYPE_MAX_ITEMS];
     int         x, y;
+    volume_save();
     jl_input_pointer(&x, &y);
     if (!atomic_load(&relative_mode)) {
         mouse_set_position(x, y);

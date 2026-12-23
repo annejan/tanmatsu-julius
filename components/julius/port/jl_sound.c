@@ -91,6 +91,7 @@ typedef struct {
     uint32_t data_bytes;
     uint32_t left;         // bytes of this pass
     bool     loop;
+    int      failures;     // reads that gave nothing, one after the other
 } stream_t;
 
 static bool              opened;
@@ -316,6 +317,7 @@ static bool stream_open(stream_t* s, ring_t* r, const char* filename, int volume
     s->data_bytes = bytes - bytes % frame_bytes(&format);
     s->left       = s->data_bytes;
     s->loop       = loop;
+    s->failures   = 0;
     xSemaphoreTake(mix_lock, portMAX_DELAY);
     r->format = format;
     r->volume = percent_to_volume(volume_percent);
@@ -328,36 +330,44 @@ static bool stream_open(stream_t* s, ring_t* r, const char* filename, int volume
     return true;
 }
 
-// Reads one piece of a stream's file into its ring. With stream_lock held.
-static void stream_feed(stream_t* s, ring_t* r, uint8_t* buffer) {
-    if (s->file == NULL || r->ended) {
-        return;
+// Reads one piece of a stream's file into its ring, when the ring has room
+// for it. With stream_lock held. True when it read a piece.
+static bool stream_feed(stream_t* s, ring_t* r, uint8_t* buffer) {
+    if (s->file == NULL || r->ended || r->size - (r->write - r->read) < READ_SIZE) {
+        return false;
     }
-    while (r->size - (r->write - r->read) >= READ_SIZE) {
-        if (s->left == 0) {
-            if (!s->loop) {
-                r->ended = true;
-                return;
-            }
-            fseek(s->file, s->data_start, SEEK_SET);
-            s->left = s->data_bytes;
-        }
-        const uint32_t want = s->left < READ_SIZE ? s->left : READ_SIZE;
-        const uint32_t got  = (uint32_t)fread(buffer, 1, want, s->file);
-        if (got == 0) {
+    if (s->left == 0) {
+        if (!s->loop) {
             r->ended = true;
-            return;
+            return false;
         }
-        s->left -= got;
-        xSemaphoreTake(mix_lock, portMAX_DELAY);
-        const uint32_t mask = r->size - 1;
-        const uint32_t at   = r->write & mask;
-        const uint32_t head = r->size - at < got ? r->size - at : got;
-        memcpy(r->data + at, buffer, head);
-        memcpy(r->data, buffer + head, got - head);
-        r->write += got;
-        xSemaphoreGive(mix_lock);
+        fseek(s->file, s->data_start, SEEK_SET);
+        s->left = s->data_bytes;
     }
+    const uint32_t want = s->left < READ_SIZE ? s->left : READ_SIZE;
+    const uint32_t got  = (uint32_t)fread(buffer, 1, want, s->file);
+    if (got == 0) {
+        // The card can be busy for seconds with the game's own 12 MB read.
+        // Music tries again at the same place; ten times, then it ends.
+        if (s->loop && ++s->failures < 10) {
+            clearerr(s->file);
+            fseek(s->file, s->data_start + (long)(s->data_bytes - s->left), SEEK_SET);
+        } else {
+            r->ended = true;
+        }
+        return false;
+    }
+    s->failures = 0;
+    s->left    -= got;
+    xSemaphoreTake(mix_lock, portMAX_DELAY);
+    const uint32_t mask = r->size - 1;
+    const uint32_t at   = r->write & mask;
+    const uint32_t head = r->size - at < got ? r->size - at : got;
+    memcpy(r->data + at, buffer, head);
+    memcpy(r->data, buffer + head, got - head);
+    r->write += got;
+    xSemaphoreGive(mix_lock);
+    return true;
 }
 
 static void loader_task(void* arg) {
@@ -365,11 +375,19 @@ static void loader_task(void* arg) {
     // Not on this task's stack, and in internal RAM: the SD driver's DMA
     // takes it as it is.
     uint8_t* buffer = heap_caps_aligned_alloc(64, READ_SIZE, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    if (buffer == NULL) {
+        ESP_LOGE(TAG, "No memory for the stream buffer: no speech, no music");
+    }
     while (buffer != NULL && !atomic_load(&loader_stop)) {
-        xSemaphoreTake(stream_lock, portMAX_DELAY);
-        stream_feed(&speech_stream, &speech_ring, buffer);
-        stream_feed(&music_stream, &music_ring, buffer);
-        xSemaphoreGive(stream_lock);
+        // One piece for each lock: the game task waits for this lock when
+        // it starts or stops speech or music.
+        bool more = true;
+        while (more && !atomic_load(&loader_stop)) {
+            xSemaphoreTake(stream_lock, portMAX_DELAY);
+            more  = stream_feed(&speech_stream, &speech_ring, buffer);
+            more |= stream_feed(&music_stream, &music_ring, buffer);
+            xSemaphoreGive(stream_lock);
+        }
         // 64 KB of ring is 1.5 s of the densest file: look four times in that.
         ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(200));
     }
@@ -478,7 +496,7 @@ void sound_device_open(void) {
     atomic_store(&loader_stop, false);
     // Core 1, below the audio task (10) and above the heartbeat: it waits
     // on the card most of its time.
-    xTaskCreatePinnedToCore(loader_task, "jl-stream", 4096, NULL, 4, &loader_handle, 1);
+    xTaskCreatePinnedToCore(loader_task, "jl-stream", 6144, NULL, 4, &loader_handle, 1);
     tpk_audio_set_volume(jl_sound_volume());
     if (tpk_audio_start(fill) != ESP_OK) {
         ESP_LOGW(TAG, "No sound");
@@ -649,6 +667,7 @@ void sound_device_write_custom_music_data(const unsigned char* data, int len) {
         uint32_t room = r->size - (r->write - r->read);
         room         -= room % frame_bytes(&r->format);
         uint32_t n    = (uint32_t)len < room ? (uint32_t)len : room;  // a full ring drops the rest
+        n            -= n % frame_bytes(&r->format);
         const uint32_t mask = r->size - 1;
         const uint32_t at   = r->write & mask;
         const uint32_t head = r->size - at < n ? r->size - at : n;

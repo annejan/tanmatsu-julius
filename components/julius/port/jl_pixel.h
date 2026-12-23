@@ -46,3 +46,7 @@ static inline color_t jl_color(pixel_t p) {
 const pixel_t* jl_image_data(int id);
 const pixel_t* jl_image_data_letter(int letter_id);
 const pixel_t* jl_image_data_enemy(int id);
+
+// Once a frame: lets go of the empire map (4 MB) when nothing drew it for a
+// few seconds.
+void jl_image_frame(void);
