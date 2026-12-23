@@ -9,6 +9,10 @@
 - 2026-12-23: the human asked whether the 16-bit change "can be done in a cleaner way": no forks of Julius
   files. All changes are text patches at configure time (`components/julius/patch_engine.py`).
 
+- 2026-12-23, build 1 (debug) played by the human: "Yes, It was perfect . . I played and quit via menu
+  instead of power or FnEsc". So seen and played: the game, and Exit from the game's own menu. The human did
+  not name: sound, save and load, the pointer on the keys, Fn + Esc, the power button.
+
 ## Questions for the human (open)
 - First push: wait for the human's word.
 
