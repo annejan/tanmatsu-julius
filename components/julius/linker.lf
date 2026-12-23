@@ -15,6 +15,7 @@ archive: libjulius.a
 entries:
     if ESP_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
         * (jl_extram_bss)
+        jl_autorun (default)
         jl_files (default)
         jl_game (default)
         jl_input (default)

@@ -48,6 +48,7 @@
 #include "input/keyboard.h"
 #include "input/keys.h"
 #include "input/mouse.h"
+#include "jl_autorun.h"
 #include "jl_sound.h"
 #include "jl_tanmatsu.h"
 #include "tpk_audio.h"
@@ -581,7 +582,8 @@ void jl_input_pump(void) {
     int         x, y;
     volume_save();
     jl_input_pointer(&x, &y);
-    if (!atomic_load(&relative_mode)) {
+    // A script holds the pointer (port/jl_autorun.c).
+    if (!atomic_load(&relative_mode) && !jl_autorun_active()) {
         mouse_set_position(x, y);
     }
     event_t e;

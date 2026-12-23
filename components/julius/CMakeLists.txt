@@ -33,6 +33,7 @@ foreach(rel ${patched})
 endforeach()
 
 set(port_srcs
+    port/jl_autorun.c
     port/jl_files.c
     port/jl_game.c
     port/jl_input.c

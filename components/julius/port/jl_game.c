@@ -32,6 +32,7 @@
 #include "graphics/screen.h"
 #include "input/cursor.h"
 #include "input/mouse.h"
+#include "jl_autorun.h"
 #include "jl_input.h"
 #include "jl_pixel.h"
 #include "tpk_crashlog.h"
@@ -121,6 +122,10 @@ static void draw_pointer(uint16_t* picture) {
     }
     int px, py;
     jl_input_pointer(&px, &py);
+    if (jl_autorun_active()) {
+        px = mouse_get()->x;
+        py = mouse_get()->y;
+    }
     px -= c->hotspot_x;
     py -= c->hotspot_y;
     for (int y = 0; y < c->height; y++) {
@@ -218,11 +223,13 @@ const char* jl_game_run(int width, int height) {
     ESP_LOGI(TAG, "game_init done: PSRAM %u free", (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
     mouse_set_inside_window(1);
     mouse_set_window_focus(1);
+    jl_autorun_load();
 
     while (!atomic_load(&quit_asked)) {
         const int64_t t0 = esp_timer_get_time();
         tpk_crashlog_progress();
         jl_input_pump();
+        jl_autorun_frame();
         jl_image_frame();
         time_set_millis(now_ms());
         game_run();

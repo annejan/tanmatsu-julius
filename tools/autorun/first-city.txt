@@ -1,0 +1,20 @@
+# Debug builds: copy to autorun.txt in /caesar3 on the card. From the logo
+# to the first city of a new career, then two minutes of play. The log
+# (julius-log.txt) has the frame times and the free memory.
+wait 2000
+click 400 240
+wait 2000
+mem
+click 400 112
+wait 1000
+click 556 261
+wait 4000
+click 612 440
+wait 5000
+mem
+wait 60000
+mem
+
+wait 60000
+mem
+quit
