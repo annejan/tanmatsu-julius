@@ -21,7 +21,10 @@
   The human did not name: sound, the mouse unplug, the pointer on the keys, Fn + Esc.
 
 ## Questions for the human (open)
-- None.
+- Does the CI binary (0.1.0) start? Then the app repository pull request ("also publish to app repo .. I
+  think", 2026-12-23).
+- For 0.1.1: the release build's "game did not start" text names julius-log.txt, which a release build does
+  not write.
 
 ## Other sessions (from the Tanmatsu skills session, 2026-12-23 00:30)
 - The badge is shared with tanmatsu-mor (Master of Orion), tanmatsu-homm2 and the PonyCamp demo session.
@@ -67,6 +70,7 @@
 | 1 | e12058d (ELF 0efa5d542) | First badge build: debug 1,426,448 bytes (22 pages), release 1,256,880 (20 pages). With the fixes of a code review before the first boot (no first-boot breaker; 8 fixes) and the script runner (`/caesar3/autorun.txt`). | **Runs on its first boot**, unattended (tools/autorun/first-city.txt, 2026-12-23): game_init 9.5 s, logo, menu, name box, briefing, first city of a new career; 2 minutes in the city at 29.7 to 30.3 frames/s made and shown (run 3.2, draw 18.3, present 11.9 ms a frame); mixing 25 ms a second; PSRAM free 24.7 MB before game_init, 7.9 MB at the menu, 6.5 MB in the city, steady; internal 265 KB free; game stack 116 KB of 128 never used; clean exit to the launcher. A Telink USB mouse was found. Not seen or heard by anyone yet. AppFS: 6 pages left after the install. |
 | 1r | e12058d | Release build of build 1 on the badge (20 pages; 8 left). | Played by the human: load, save, exit and the game work. |
 | 2 | 37e7b60 | Volume default 80. Debug 1,426,448, release 1,256,880 bytes. | Built, not installed: the badge was held by homm2-fheroes2. |
+| 0.1.0 | af9225a, tag v0.1.0 | Release: volume default 80. CI binary julius-tanmatsu.bin 1,256,880 bytes (run 51218257384), on the badge since 02:31 (crc32 0x71732420), started once by this session; the camera showed nothing (not aimed at the badge). | Waits for the human's word that it starts. App repository: branch add-julius-0.1.0 in ~/Projects/app-repository-julius, committed locally, validator passes, NOT pushed. |
 
 ## Lessons for the skill
 - Run tools/reuse-check.sh after every new file, not only before the release: the first push failed CI on
