@@ -28,7 +28,15 @@
   LICENSE byte for byte the release's. Not tested: the install in the launcher itself.
 
 ## Questions for the human (open)
-- None. (0.1.1: the release build's "game did not start" text, below.)
+- None.
+
+## For 0.1.1
+- The release build's "game did not start" text names julius-log.txt, which a release build does not write.
+- Port kit 8a93df8 (from the Tanmatsu skills session, 2026-12-23): tpk_crashlog's records carry the app's
+  identity. With 2dd8dd4, as pinned, a crash record that another kit app left in RTC memory is reported as
+  this app's, and that start only goes back to the launcher (seen in Heroes II's first start). Take the
+  submodule to 8a93df8; `make reconfigure` once for each variant.
+- Not tested yet: pointer on the keys, videos, a large city, Steam files, install from the launcher's store.
 - For 0.1.1: the release build's "game did not start" text names julius-log.txt, which a release build does
   not write.
 
