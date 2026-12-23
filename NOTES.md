@@ -17,9 +17,11 @@
   CI green from 10a683a on (run 51212761812: reuse, build). "also publish to app repo .. I think": the pull
   request to Nicolai-Electronics/app-repository is wanted, after the tag and the CI binary on the badge.
 
+- 2026-12-23, release build of build 1: "load, save, exit . . all of it worked ..  and so did the game".
+  The human did not name: sound, the mouse unplug, the pointer on the keys, Fn + Esc.
+
 ## Questions for the human (open)
-- Does the release build play (installed 2026-12-23, 1,256,880 bytes, volume default still 60)? Then tag
-  v0.1.0.
+- None.
 
 ## Other sessions (from the Tanmatsu skills session, 2026-12-23 00:30)
 - The badge is shared with tanmatsu-mor (Master of Orion), tanmatsu-homm2 and the PonyCamp demo session.
@@ -63,7 +65,7 @@
 |---|---|---|---|
 | 0 | (host) | Patches on the PC | Logo, intro videos, main menu, name box, briefing, first city draw right. Heap (64-bit host): 17.2 MB after game_init, 18.5 MB in the first city, +9 MB peak while logo.smk and intro.smk play (nodes are 24 bytes there, 12 on the badge). ASan and UBSan quiet. |
 | 1 | e12058d (ELF 0efa5d542) | First badge build: debug 1,426,448 bytes (22 pages), release 1,256,880 (20 pages). With the fixes of a code review before the first boot (no first-boot breaker; 8 fixes) and the script runner (`/caesar3/autorun.txt`). | **Runs on its first boot**, unattended (tools/autorun/first-city.txt, 2026-12-23): game_init 9.5 s, logo, menu, name box, briefing, first city of a new career; 2 minutes in the city at 29.7 to 30.3 frames/s made and shown (run 3.2, draw 18.3, present 11.9 ms a frame); mixing 25 ms a second; PSRAM free 24.7 MB before game_init, 7.9 MB at the menu, 6.5 MB in the city, steady; internal 265 KB free; game stack 116 KB of 128 never used; clean exit to the launcher. A Telink USB mouse was found. Not seen or heard by anyone yet. AppFS: 6 pages left after the install. |
-| 1r | e12058d | Release build of build 1 on the badge (20 pages; 8 left). | Installed, not confirmed by the human yet. |
+| 1r | e12058d | Release build of build 1 on the badge (20 pages; 8 left). | Played by the human: load, save, exit and the game work. |
 | 2 | 37e7b60 | Volume default 80. Debug 1,426,448, release 1,256,880 bytes. | Built, not installed: the badge was held by homm2-fheroes2. |
 
 ## Lessons for the skill
