@@ -218,7 +218,12 @@ const char* jl_game_run(int width, int height) {
     const int started = game_init();
     tpk_crashlog_pause(false);
     if (!started) {
+#ifdef JULIUS_RELEASE
+        // A release build writes no log file.
+        return "The game did not start: check the Caesar III files in /caesar3 on the SD card.";
+#else
         return "The game did not start: see julius-log.txt in /caesar3 on the SD card.";
+#endif
     }
     ESP_LOGI(TAG, "game_init done: PSRAM %u free", (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
     mouse_set_inside_window(1);
