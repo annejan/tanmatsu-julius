@@ -22,9 +22,12 @@
 - 2026-12-23, the CI binary of 0.1.0 on the badge, and the pull request: "yes it's perfect".
   Pull request: https://github.com/Nicolai-Electronics/app-repository/pull/345 (branch add-julius-0.1.0 on
   annejan/app-repository; verify_metadata and license/cla pass).
+- 2026-12-23: "merged". Pull request 345 merged at 01:35 UTC (1c38462). The store did not serve
+  com.annejan.julius yet a few minutes later (404 at apps.tanmatsu.cloud/v1/repository/com.annejan.julius/):
+  not checked again; the install from the launcher is not tested.
 
 ## Questions for the human (open)
-- Merge of https://github.com/Nicolai-Electronics/app-repository/pull/345: the repository's maintainers.
+- None. (0.1.1: the release build's "game did not start" text, below.)
 - For 0.1.1: the release build's "game did not start" text names julius-log.txt, which a release build does
   not write.
 
