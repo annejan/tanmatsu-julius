@@ -30,15 +30,10 @@
 ## Questions for the human (open)
 - None.
 
-## For 0.1.1
-- The release build's "game did not start" text names julius-log.txt, which a release build does not write.
-- Port kit 8a93df8 (from the Tanmatsu skills session, 2026-12-23): tpk_crashlog's records carry the app's
-  identity. With 2dd8dd4, as pinned, a crash record that another kit app left in RTC memory is reported as
-  this app's, and that start only goes back to the launcher (seen in Heroes II's first start). Take the
-  submodule to 8a93df8; `make reconfigure` once for each variant.
+## For a later release
 - Not tested yet: pointer on the keys, videos, a large city, Steam files, install from the launcher's store.
-- For 0.1.1: the release build's "game did not start" text names julius-log.txt, which a release build does
-  not write.
+- The dropped-record path of port kit 8a93df8 was not seen on the badge in this app (no other app's record was
+  in RTC memory at the 0.1.1 run).
 
 ## Other sessions (from the Tanmatsu skills session, 2026-12-23 00:30)
 - The badge is shared with tanmatsu-mor (Master of Orion), tanmatsu-homm2 and the PonyCamp demo session.
@@ -85,6 +80,7 @@
 | 1r | e12058d | Release build of build 1 on the badge (20 pages; 8 left). | Played by the human: load, save, exit and the game work. |
 | 2 | 37e7b60 | Volume default 80. Debug 1,426,448, release 1,256,880 bytes. | Built, not installed: the badge was held by homm2-fheroes2. |
 | 0.1.0 | af9225a, tag v0.1.0 | Release: volume default 80. CI binary julius-tanmatsu.bin 1,256,880 bytes (run 51218257384), on the badge since 02:31 (crc32 0x71732420), started once by this session; the camera showed nothing (not aimed at the badge). | The human: "yes it's perfect". App repository pull request 345 open, checks pass. |
+| 3 | 965806c (ELF 4cdeea8bb) | 0.1.1: port kit 8a93df8 (crash records carry the app's identity), release start error names no log. Debug 1,426,944 bytes (22 pages), release 1,257,072 (20 pages). | Debug on the badge, unattended first-city run: game_init 9.6 s, 30.0 frames/s (run 3.2, draw 18.1, present 12.0 ms), PSRAM 6.5 MB free in the city, clean exit. Same as build 1. |
 
 ## Lessons for the skill
 - After an app repository merge the store answers 404 for the new slug until the repository's Deploy

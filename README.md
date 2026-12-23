@@ -10,7 +10,7 @@ saving, loading and Exit from the game's menu. This file says "not tested"
 where that is so. Not tested yet: the keys in place of a mouse, the videos,
 a large city.
 
-Release 0.1.0 is in the Tanmatsu app repository
+Release 0.1.0 is in the Tanmatsu app repository; 0.1.1 is on its way there
 ([pull request 345](https://github.com/Nicolai-Electronics/app-repository/pull/345),
 merged 2026-12-23).
 
