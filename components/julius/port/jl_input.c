@@ -296,7 +296,7 @@ static atomic_bool volume_dirty;
 
 int jl_sound_volume(void) {
     if (volume < 0) {
-        volume      = 60;
+        volume      = 80;
         char buf[8] = {0};
         int  fd     = open(VOLUME_FILE, O_RDONLY);
         if (fd >= 0) {

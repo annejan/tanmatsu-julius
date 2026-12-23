@@ -48,7 +48,7 @@
 - Pointer without a mouse: arrows move it, Enter and Backspace are the buttons, Fn + arrows scroll.
 - Host test build: `tools/host` (no window, script of frames/clicks/keys, PPM pictures, heap count).
 - NVS: never erase (the launcher's WiFi settings live there; tanmatsu-themehospital `main/main.c:186`).
-- Volume starts at 60 (tpk_audio starts at 100; a Theme Hospital playtest stopped at once on that).
+- Volume starts at 80. It was 60 in build 1, and the human put it to 100 in the first seconds (log of 2026-12-23). tpk_audio itself starts at 100.
 
 ## Badge protocol
 - `badge_claim` with `sd_folders: ["caesar3"]`, `appfs_install`, `badge_release`. Ask before each.
