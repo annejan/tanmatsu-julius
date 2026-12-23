@@ -22,9 +22,10 @@
 - 2026-12-23, the CI binary of 0.1.0 on the badge, and the pull request: "yes it's perfect".
   Pull request: https://github.com/Nicolai-Electronics/app-repository/pull/345 (branch add-julius-0.1.0 on
   annejan/app-repository; verify_metadata and license/cla pass).
-- 2026-12-23: "merged". Pull request 345 merged at 01:35 UTC (1c38462). The store did not serve
-  com.annejan.julius yet a few minutes later (404 at apps.tanmatsu.cloud/v1/repository/com.annejan.julius/):
-  not checked again; the install from the launcher is not tested.
+- 2026-12-23: "merged". Pull request 345 merged at 01:35 UTC (1c38462). The store serves it since the
+  Deploy run 51220004509 (about 2 minutes after the merge; 404 before): all 6 files at
+  https://apps.tanmatsu.cloud/v1/repository/com.annejan.julius/ checked from the host, julius.bin and
+  LICENSE byte for byte the release's. Not tested: the install in the launcher itself.
 
 ## Questions for the human (open)
 - None. (0.1.1: the release build's "game did not start" text, below.)
@@ -78,6 +79,9 @@
 | 0.1.0 | af9225a, tag v0.1.0 | Release: volume default 80. CI binary julius-tanmatsu.bin 1,256,880 bytes (run 51218257384), on the badge since 02:31 (crc32 0x71732420), started once by this session; the camera showed nothing (not aimed at the badge). | The human: "yes it's perfect". App repository pull request 345 open, checks pass. |
 
 ## Lessons for the skill
+- After an app repository merge the store answers 404 for the new slug until the repository's Deploy
+  workflow run ends, about 2 minutes: `gh run list -R Nicolai-Electronics/app-repository`, then check.
+  Source: runs 51219877209 (Build) and 51220004509 (Deploy), 2026-12-23. Badge: no. Belongs: release.md.
 - Run tools/reuse-check.sh after every new file, not only before the release: the first push failed CI on
   one new text file without licence information. Source: run 51211987920. Badge: no. Belongs: release.md.
 - A script runner in the debug build with the host test's own words (wait, click, key, mem, quit), on a
