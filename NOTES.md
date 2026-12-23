@@ -53,9 +53,13 @@
 | # | Commit | What changed | Result |
 |---|---|---|---|
 | 0 | (host) | Patches on the PC | Logo, intro videos, main menu, name box, briefing, first city draw right. Heap (64-bit host): 17.2 MB after game_init, 18.5 MB in the first city, +9 MB peak while logo.smk and intro.smk play (nodes are 24 bytes there, 12 on the badge). ASan and UBSan quiet. |
-| 1 | (next) | First badge build, with the fixes of a code review (no first-boot breaker found; 8 fixes: stall detector paused during game_init, Fn turns Enter/Backspace round in a text box, empire map freed after 150 frames unused, music retries a failed read, stream lock per 8 KB piece, volume file written on the game task, CJK refused with a message, a check that the pictures fit). Debug 1,424,800 bytes (22 pages), release 1,256,880 (20 pages). `.ext_ram.bss` 4.29 MB, `.dram0.data` 56 KB. | Not installed yet: badge not on USB at 00:30. |
+| 1 | e12058d (ELF 0efa5d542) | First badge build: debug 1,426,448 bytes (22 pages), release 1,256,880 (20 pages). With the fixes of a code review before the first boot (no first-boot breaker; 8 fixes) and the script runner (`/caesar3/autorun.txt`). | **Runs on its first boot**, unattended (tools/autorun/first-city.txt, 2026-12-23): game_init 9.5 s, logo, menu, name box, briefing, first city of a new career; 2 minutes in the city at 29.7 to 30.3 frames/s made and shown (run 3.2, draw 18.3, present 11.9 ms a frame); mixing 25 ms a second; PSRAM free 24.7 MB before game_init, 7.9 MB at the menu, 6.5 MB in the city, steady; internal 265 KB free; game stack 116 KB of 128 never used; clean exit to the launcher. A Telink USB mouse was found. Not seen or heard by anyone yet. AppFS: 6 pages left after the install. |
 
 ## Lessons for the skill
+- A script runner in the debug build with the host test's own words (wait, click, key, mem, quit), on a
+  trigger file that is renamed first, made the first boot a measurement with nobody at the badge: 30
+  frames/s and 6.5 MB free in the city were known 3 minutes after the install. Source:
+  components/julius/port/jl_autorun.c (e12058d). Badge: yes. Belongs: playtest.md, "Unattended runs".
 - A headless host build with the port's own patches (system stubs, a script of frames and clicks, PPM
   pictures, a malloc count) took about 15 minutes and proved a pixel-format change on 5 engine files before
   any badge was there. Source: tools/host/host.c, build.sh (417498e). Badge: no. Belongs: diagnostics.md,
