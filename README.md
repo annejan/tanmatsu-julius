@@ -4,8 +4,10 @@
 re-implementation of Caesar III (Impressions Games, 1998), on the
 [Tanmatsu](https://tanmatsu.cloud) badge (ESP32-P4).
 
-**Status: it builds and runs on the PC test build. It has not run on a
-badge yet.** This file says "not tested" where that is so.
+**Status: it plays on the badge** (debug build, 2026-12-23): a new career
+to the first city at 30 frames a second, with a USB mouse, and Exit from the
+game's menu. This file says "not tested" where that is so. Not tested yet:
+saving and loading, the keys in place of a mouse, the videos.
 
 You need your own copy of Caesar III. Neither this repository nor the app
 contains game data.
